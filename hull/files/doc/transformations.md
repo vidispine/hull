@@ -489,6 +489,7 @@ To pass any number of key-value parameters to the include call, trailing key/val
 - key names are automatically quoted so no quotes need to be provided for key names
 - string values require quoting (see `hull.metadata.name` example above).
 - within the values, access to the root context is made by using `(index . "$")`.
+- unless the call sets them itself, the `include` gets the root context as `PARENT_CONTEXT` and the path of the transformed value as `SOURCE_PATH`. The path is a list such as `Values`, `hull`, `objects`, `configmap`, `<instance>`, `data`, `<key>`, `inline`, so an `include` can find out where it is called from.
 
 ##### **Escaping colons in include argument values**
 
