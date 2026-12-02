@@ -692,15 +692,14 @@ value: |-
 
 The full range of `_HT*` usage is available, hence you can also use `_HT**` for root context access or serialization instructions as in `_HT*toJson|hull.config.xyz`.
 
-To correctly delimit the `_HT/` parameters - potentially containing whitespace - from the remaining `_HT!` content, they need to be ended with a `/TH_` suffix, similar to a bash `if`/`fi` start/end tag.
+To correctly delimit the `_HT/` parameters - potentially containing whitespace - from the remaining `_HT!` content, they need to be ended with a `/TH_` suffix, similar to a bash `if`/`fi` start/end tag. Each `_HT/` call ends at the next `/TH_`, so several calls can share a line, but a call must not span lines.
 
 Here is a brief example on how to put `_HT/` transformations into the `_HT!` content:
 
 ```yaml
 value: |-
   _HT!
-    {{- printf "%s is the chart reference value" _HT/hull.
-    metadata.chartref/TH_ -}}
+    {{- printf "%s is the chart reference value" _HT/hull.metadata.chartref/TH_ -}}
 ```
 
 This will render similar to the below, depending on your parents helm charts name and version:
@@ -712,7 +711,7 @@ value: hull-test-1.37.0 is the chart reference value
 In the same vein, the following two calls:
 
 ```yaml
-name_include_in_tpl: _HT!{{ _HT/hull.metadata.name/COMPONENT:"test"/TH_ }}
+name_include_in_tpl: _HT!{{ _HT/hull.metadata.name:COMPONENT:"test"/TH_ }}
 name_include: _HT/hull.metadata.name:COMPONENT:"test"
 ```
 

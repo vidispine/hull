@@ -552,7 +552,7 @@
 {{- $content := (index . "CONTENT") -}}
 {{- $parent := (index . "PARENT_CONTEXT") -}}
 {{- $sourcePath := default list (index . "SOURCE_PATH") -}}
-{{- $hits := regexFindAll "_HT\\/(.*)\\/TH_" $content -1 -}}
+{{- $hits := regexFindAll "_HT\\/(.*?)\\/TH_" $content -1 -}}
 {{- $error := "" -}}
 {{- range $hit := $hits -}}
 {{- $rep := $hit | toString | replace "_HT/" "" | replace "/TH_" "" -}}
