@@ -1520,6 +1520,10 @@ hull:
                     _HT!
                       {{- $name := _HT/hull.metadata.name:COMPONENT:"tpl-transformation-include"/TH_ -}}
                       {{ $name }}
+                tpl_include_in_tpl_transformation_two_in_one_line:
+                  value: |-
+                    _HT!
+                      {{- printf "%s and %s" _HT/hull.metadata.chartref/TH_ _HT/hull.metadata.name:COMPONENT:"one-arg-include"/TH_ -}}
                 tpl_include_in_tpl_transformation_many:
                   value: |
                     _HT!
