@@ -5,6 +5,7 @@
 CHANGES:
 
 - added `SOURCE_PATH` to the arguments a `_HT/` transformation passes to its `include`, next to `PARENT_CONTEXT`. It is the path of the transformed value as a list such as `Values`, `hull`, `objects`, `<type>`, `<instance>` and further keys, so an `include` can find out where it is called from, for example the container whose values it renders. A call that sets `SOURCE_PATH` itself keeps its value. See [passing arguments to the include call](/hull/files/doc/transformations.md#passing-arguments-to-the-include-call).
+- the tests run against Helm 3.22.1, 4.3.1 and 4.3.2 as well. The pull request checks use the newest patch of each Helm minor, now 3.22.1 and 4.3.2.
 
 FIXES:
 
