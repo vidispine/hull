@@ -552,7 +552,7 @@
 {{- $content := (index . "CONTENT") -}}
 {{- $parent := (index . "PARENT_CONTEXT") -}}
 {{- $sourcePath := default list (index . "SOURCE_PATH") -}}
-{{- $hits := regexFindAll "_HT\\/(.*)\\/TH_" $content -1 -}}
+{{- $hits := regexFindAll "_HT\\/(.*?)\\/TH_" $content -1 -}}
 {{- $error := "" -}}
 {{- range $hit := $hits -}}
 {{- $rep := $hit | toString | replace "_HT/" "" | replace "/TH_" "" -}}
@@ -716,6 +716,7 @@
 {{- $objectInstanceKey := index $objectValues "OBJECT_INSTANCE_KEY" -}}
 {{- $parts := regexSplit ":" ($content | trim) -1 -}}
 {{- $parentContextSubmitted := false -}}
+{{- $sourcePathSubmitted := false -}}
 {{- $resultKey := "" -}}
 {{- $includeName := ($parts | first) -}}
 {{- $includeNameParts := include "hull.util.transformation.serialize.get" (dict "VALUE" $includeName) | fromYaml -}}
@@ -733,6 +734,9 @@
 {{- if (eq $entry "PARENT_CONTEXT") -}}
 {{- $parentContextSubmitted = true -}}
 {{- end -}}
+{{- if (eq $entry "SOURCE_PATH") -}}
+{{- $sourcePathSubmitted = true -}}
+{{- end -}}
 {{- $value := $entry | replace "§" ":" -}}
 {{- if $isKey -}}
 {{- $value = ($entry | trimAll "\"" | quote) -}}
@@ -744,6 +748,9 @@
 {{- end -}}
 {{- if (not $parentContextSubmitted) -}}
 {{- $call = printf "%s %s (index . \"$\")" $call ("PARENT_CONTEXT" | quote) -}}
+{{- end -}}
+{{- if (not $sourcePathSubmitted) -}}
+{{- $call = printf "%s %s (index . \"SOURCE_PATH\")" $call ("SOURCE_PATH" | quote) -}}
 {{- end -}}
 {{- $call = printf "%s))" ($call | trim) -}}
 {{- if $returnTemplateString -}}
