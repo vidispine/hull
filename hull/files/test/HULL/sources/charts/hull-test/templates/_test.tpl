@@ -111,3 +111,7 @@ false
 {{- $parent := (index . "PARENT_CONTEXT") -}}
 {{- $parent.Values.hull.config.specific.env_bool_false -}}
 {{- end -}}
+
+{{- define "hull.include.test.source.path" -}}
+{{- join "." (default list (index . "SOURCE_PATH")) -}}
+{{- end -}}

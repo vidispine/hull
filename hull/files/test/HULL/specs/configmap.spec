@@ -99,6 +99,9 @@ Test creation of objects and features.
 * Test Object has key "data§object_type_include" with value "hull-test-configmap"
 * Test Object has key "data§test_no_object_instance_key" with value ""
 * Test Object has key "data§test_no_object_type" with value ""
+* Test Object has key "data§source_path_include" with value "Values.hull.objects.configmap.test-include-transformation.data.source_path_include.inline"
+* Test Object has key "data§source_path_include_in_tpl" with value "Values.hull.objects.configmap.test-include-transformation.data.source_path_include_in_tpl.inline"
+* Test Object has key "data§source_path_set_explicitly" with value "set.explicitly"
 * Test Object has key "metadata§labels§app.kubernetes.io/component" with value "overwritten_component"
 * Test Object has key "metadata§annotations§app.kubernetes.io/component" with value "overwritten_component"
 
