@@ -38,6 +38,8 @@ import tempfile
 
 import yaml
 
+import hull_files
+
 HULL_REPOSITORY = "https://vidispine.github.io/hull"
 
 # kind -> (HULL object type, apiVersion HULL renders, layout)
@@ -112,21 +114,25 @@ class Note:
 # --------------------------------------------------------------------------------------
 
 def load_objects(inputs):
-    """Load all Kubernetes objects from files, directories or '-' (stdin)."""
+    """Load all Kubernetes objects from files, directories or '-' (stdin). A file that is a link leading out
+    of its directory is refused: in an untrusted project it could hand over any file of the machine."""
+    def read(path, root):
+        if os.path.islink(path) and not hull_files.inside(path, root):
+            raise ValueError(f"refusing to read {path}: it links to {os.path.realpath(path)} outside of {root}")
+        return hull_files.read_file(hull_files.refuse_leaving_project(path, "read")).decode("utf-8")
+
     objects = []
     for source in inputs:
         if source == "-":
             objects += parse_documents(sys.stdin.read(), "<stdin>")
-        elif os.path.isdir(source):
+        elif os.path.isdir(hull_files.refuse_leaving_project(source, "read")):
             for root, _, files in sorted(os.walk(source)):
                 for name in sorted(files):
                     if name.endswith((".yaml", ".yml", ".json")):
                         path = os.path.join(root, name)
-                        with open(path, encoding="utf-8") as file:
-                            objects += parse_documents(file.read(), path)
+                        objects += parse_documents(read(path, source), path)
         else:
-            with open(source, encoding="utf-8") as file:
-                objects += parse_documents(file.read(), source)
+            objects += parse_documents(read(source, os.path.dirname(os.path.abspath(source))), source)
     return objects
 
 
@@ -635,18 +641,23 @@ def schema_modeline(hull_path):
 
 
 def write_chart(directory, chart_name, values_text, hull_path):
-    """Write a HULL based chart. The HULL library is copied to charts/hull for offline use."""
-    os.makedirs(os.path.join(directory, "templates"), exist_ok=True)
+    """Write a HULL based chart. The HULL library is copied to charts/hull for offline use. Nothing is
+    written or deleted through a link in the chart directory, which could point anywhere."""
+    hull_files.refuse_leaving_project(directory, "write to")
+    hull_files.refuse_links_outside(hull_path)
     version = hull_chart_version(hull_path)
     chart = {"apiVersion": "v2", "name": chart_name, "version": "0.1.0", "type": "application",
              "dependencies": [{"name": "hull", "version": version, "repository": HULL_REPOSITORY}]}
-    with open(os.path.join(directory, "Chart.yaml"), "w", encoding="utf-8") as file:
-        file.write(dump(chart))
-    with open(os.path.join(directory, "values.yaml"), "w", encoding="utf-8") as file:
-        file.write(values_text)
-    with open(os.path.join(directory, "templates", "hull.yaml"), "w", encoding="utf-8") as file:
-        file.write('{{- include "hull.objects.prepare.all" (dict "HULL_ROOT_KEY" "hull" "ROOT_CONTEXT" $) }}\n')
+    hull_files.make_directory(directory)
+    hull_files.make_directory(os.path.join(directory, "templates"))
+    hull_files.write_file(os.path.join(directory, "Chart.yaml"), dump(chart))
+    hull_files.write_file(os.path.join(directory, "values.yaml"), values_text)
+    hull_files.write_file(os.path.join(directory, "templates", "hull.yaml"),
+                          '{{- include "hull.objects.prepare.all" (dict "HULL_ROOT_KEY" "hull" "ROOT_CONTEXT" $) }}\n')
+    hull_files.make_directory(os.path.join(directory, "charts"))
     target = os.path.join(directory, "charts", "hull")
+    if os.path.islink(target):
+        raise ValueError(f"refusing to write to {target}: it is a link")
     if os.path.isdir(target):
         shutil.rmtree(target)
     os.makedirs(target)
@@ -869,8 +880,7 @@ def main(argv=None):
 
     values_text = (schema_modeline(args.hull) if args.hull else "") + dump(values)
     if args.output:
-        with open(args.output, "w", encoding="utf-8") as file:
-            file.write(values_text)
+        hull_files.write_file(hull_files.refuse_leaving_project(args.output, "write"), values_text)
     elif not args.chart:
         sys.stdout.write(values_text)
 
@@ -893,8 +903,9 @@ def main(argv=None):
 
     print_report(converter.notes, results, sys.stderr)
     if args.report:
-        with open(args.report, "w", encoding="utf-8") as file:
-            json.dump({"notes": [n.as_dict() for n in converter.notes], "verification": results}, file, indent=2)
+        hull_files.write_file(hull_files.refuse_leaving_project(args.report, "write"),
+                              json.dumps({"notes": [n.as_dict() for n in converter.notes], "verification": results},
+                                         indent=2))
     if results is not None and any(r["status"] != "identical" for r in results):
         return 1
     return 0
