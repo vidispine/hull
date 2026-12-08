@@ -17,6 +17,7 @@ CHANGES:
 - added the `generic` object type of HULL 1.36, which renders an object of any kind with the given `apiVersion`, `kind` and any other fields. Unlike `customresource` objects, `generic` objects need no `spec`. `hull_import.py` creates `generic` objects for kinds without a HULL object type. See [HULL extensions](/hull/files/doc/API/hull_objects_extensions.md).
 - added `SOURCE_PATH` to the arguments a `_HT/` transformation passes to its `include`, next to `PARENT_CONTEXT`. It is the path of the transformed value as a list such as `Values`, `hull`, `objects`, `<type>`, `<instance>` and further keys, so an `include` can find out where it is called from, for example the container whose values it renders. A call that sets `SOURCE_PATH` itself keeps its value. See [passing arguments to the include call](/hull/files/doc/transformations.md#passing-arguments-to-the-include-call).
 - the tests run against Helm 3.22.1, 4.3.1 and 4.3.2 as well. The pull request checks use the newest patch of each Helm minor, now 3.22.1 and 4.3.2.
+- added the security policy [SECURITY.md](/SECURITY.md): please report security problems privately with GitHub's private vulnerability reporting instead of in public issues.
 
 FIXES:
 
