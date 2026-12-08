@@ -14,6 +14,9 @@ parameters:
   type: boolean
   default: false
 
+# Every condition starts with succeeded(). On a cancel the agent re-evaluates the condition of the
+# running step and stops the step only if it is false now: a condition without a status function
+# stays true, so a cancelled gauge test went on running until the job's cancel timeout ran out.
 steps:
 - script: |
       set -euo pipefail
@@ -49,7 +52,7 @@ steps:
   displayName: 'install gauge'
   env:
     GAUGE_VERSION: 1.6.38
-  condition: or(and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True')),and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True')))
+  condition: and(succeeded(), or(and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True')),and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True'))))
 
 - script: |
     set -euo pipefail
@@ -61,7 +64,7 @@ steps:
     echo running helm version for helm v$(HelmVersion) - major version is ${helmmajor}
     helm version
   displayName: 'install helm v$(HelmVersion)'
-  condition: and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True'))
+  condition: and(succeeded(), and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True')))
   
 - script: |
     set -euo pipefail
@@ -71,9 +74,15 @@ steps:
     ls
     export no_lint=$(echo '${{ parameters.NoLint }}' | tr '[:upper:]' '[:lower:]')
     echo "no_lint: ${no_lint}"
-    gauge run --env $(TestType)_file -p -l debug specs
+    # On a cancel the agent signals the task, and the task signals only this shell, which would wait
+    # for gauge to finish first. So gauge runs in its own process group, and the trap stops all of it:
+    # gauge, its parallel runners, the html-report plugin and their helm calls.
+    setsid gauge run --env $(TestType)_file -p -l debug specs &
+    gauge_pid=$!
+    trap 'kill -INT -- -"$gauge_pid" 2>/dev/null || true; sleep 5; kill -KILL -- -"$gauge_pid" 2>/dev/null || true' INT TERM
+    wait "$gauge_pid"
   displayName: 'gauge test against helm v$(HelmVersion)'
-  condition: and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True'))
+  condition: and(succeeded(), and(ne(variables['HelmVersion'],''),eq('${{ parameters.RunTests }}','True')))
     
 - ${{ each version in parameters.HelmVersions }}: # Each Helm Version
      
@@ -87,7 +96,7 @@ steps:
       echo running helm version for helm v$(HelmVersion) - major version is ${helmmajor}
       helm version
     displayName: 'install helm v${{ version.version }}'
-    condition: and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True'))
+    condition: and(succeeded(), and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True')))
     
   - script: |
       set -euo pipefail
@@ -97,6 +106,12 @@ steps:
       ls
       export no_lint=$(echo '${{ parameters.NoLint }}' | tr '[:upper:]' '[:lower:]')
       echo "no_lint: ${no_lint}"
-      gauge run --env $(TestType)_file -p -l debug specs
+      # On a cancel the agent signals the task, and the task signals only this shell, which would wait
+      # for gauge to finish first. So gauge runs in its own process group, and the trap stops all of it:
+      # gauge, its parallel runners, the html-report plugin and their helm calls.
+      setsid gauge run --env $(TestType)_file -p -l debug specs &
+      gauge_pid=$!
+      trap 'kill -INT -- -"$gauge_pid" 2>/dev/null || true; sleep 5; kill -KILL -- -"$gauge_pid" 2>/dev/null || true' INT TERM
+      wait "$gauge_pid"
     displayName: 'gauge test against helm v${{ version.version }}'
-    condition: and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True'))
+    condition: and(succeeded(), and(gt(length('${{join(' ',parameters.HelmVersions) }}'),0),eq('${{ parameters.RunTests }}','True')))

@@ -31,5 +31,12 @@ the Claude Code plugin around them.
 * Validate the chart imported with the MCP server and the result contains "values match the schema, 13 objects rendered without errors"
 * Render the chart imported with the MCP server selecting kind "Deployment" and the result contains "# 1 of 13 rendered objects"
 
+## The tools keep the content of a project from writing or reading outside of it
+* The HULL MCP server refuses chart archives with links, special files or paths outside its cache
+* The HULL MCP server unpacks a packaged HULL chart completely
+* The HULL importer writes no file through a link in the chart directory
+* The HULL MCP server refuses a HULL dependency directory with a link leading out of it
+* The HULL schema check follows no references outside the schema
+
 ## The Claude Code plugin matches the chart
 * The Claude Code plugin has the version of the HULL chart

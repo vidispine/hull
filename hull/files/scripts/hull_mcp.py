@@ -27,7 +27,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
 import traceback
 import urllib.request
@@ -37,6 +36,7 @@ import yaml
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 
+import hull_files  # noqa: E402
 import hull_import  # noqa: E402
 import hull_validate  # noqa: E402
 
@@ -59,17 +59,33 @@ def cache_dir():
 
 
 def unpacked(path):
-    """A HULL chart directory for a directory or a packaged chart."""
+    """A HULL chart directory for a directory or a packaged chart, which may come from an untrusted project.
+    A directory must be a HULL chart without links that lead out of it. A packaged chart is unpacked once
+    into the cache, first into a temporary directory that becomes the cache entry only when the whole
+    archive was unpacked, so a refused or broken archive leaves nothing behind."""
+    hull_files.refuse_leaving_project(path, "use")
     if os.path.isdir(path):
-        return path
-    with open(path, "rb") as file:
-        digest = hashlib.sha256(file.read()).hexdigest()[:16]
-    target = os.path.join(cache_dir(), f"unpacked-{digest}")
+        if not os.path.isfile(os.path.join(path, "templates", "_objects.tpl")):
+            raise ValueError(f"{path} is no HULL chart directory")
+        return hull_files.refuse_links_outside(path)
+    data = hull_files.read_file(path)
+    target = os.path.join(cache_dir(), f"chart-{hashlib.sha256(data).hexdigest()[:16]}")
     if not os.path.isdir(os.path.join(target, "hull")):
-        with tarfile.open(path, "r:gz") as archive:
-            members = [m for m in archive.getmembers() if not os.path.isabs(m.name) and ".." not in m.name.split("/")]
-            archive.extractall(target, members=members)
-    return os.path.join(target, "hull")
+        staging = tempfile.mkdtemp(prefix="unpacking-", dir=cache_dir())
+        try:
+            hull_files.unpack_archive(data, staging, path)
+            if not os.path.isfile(os.path.join(staging, "hull", "templates", "_objects.tpl")):
+                raise ValueError(f"{path} is no packaged HULL chart")
+            if not os.path.isdir(os.path.join(target, "hull")):  # unless another process was faster
+                shutil.rmtree(target, ignore_errors=True)
+                try:
+                    os.rename(staging, target)
+                except OSError:
+                    if not os.path.isdir(os.path.join(target, "hull")):
+                        raise
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+    return hull_files.refuse_links_outside(os.path.join(target, "hull"))
 
 
 def project_hull():
@@ -89,8 +105,12 @@ def project_hull():
     def version(path):
         match = re.search(r"(\d+)\.(\d+)\.(\d+)", os.path.basename(path)) if path.endswith(".tgz") else None
         if not match and os.path.isdir(path):
-            with open(os.path.join(path, "Chart.yaml"), encoding="utf-8") as file:
-                match = re.search(r"(\d+)\.(\d+)\.(\d+)", str(yaml.safe_load(file).get("version")))
+            try:
+                chart = yaml.safe_load(hull_files.read_file(os.path.join(hull_files.refuse_links_outside(path),
+                                                                         "Chart.yaml"))) or {}
+            except (ValueError, OSError, yaml.YAMLError):
+                return (-1, 0, 0)  # unpacked() reports why it cannot be used
+            match = re.search(r"(\d+)\.(\d+)\.(\d+)", str(chart.get("version")))
         return tuple(int(x) for x in match.groups()) if match else (0, 0, 0)
     return max(found, key=version) if found else None
 

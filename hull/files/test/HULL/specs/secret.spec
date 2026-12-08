@@ -99,6 +99,9 @@ Test creation of objects and features.
 * Test Object has key "data§object_type_include" with Base64 encoded value of "hull-test-secret"
 * Test Object has key "data§test_no_object_instance_key" with Base64 encoded value of ""
 * Test Object has key "data§test_no_object_type" with Base64 encoded value of ""
+* Test Object has key "data§source_path_include" with Base64 encoded value of "Values.hull.objects.secret.test-include-transformation.data.source_path_include.inline"
+* Test Object has key "data§source_path_include_in_tpl" with Base64 encoded value of "Values.hull.objects.secret.test-include-transformation.data.source_path_include_in_tpl.inline"
+* Test Object has key "data§source_path_set_explicitly" with Base64 encoded value of "set.explicitly"
 * Test Object has key "metadata§labels§app.kubernetes.io/component" with value "overwritten_component"
 * Test Object has key "metadata§annotations§app.kubernetes.io/component" with value "overwritten_component"
 
