@@ -668,3 +668,19 @@ objects:
               filters:
                 _HULL_OBJECT_TYPE_DEFAULT_: {}
 ##################################################
+
+# VALIDATINGADMISSIONPOLICY
+  validatingadmissionpolicy:
+    _HULL_OBJECT_TYPE_DEFAULT_:
+      enabled: true
+      annotations: {}
+      labels: {}
+##################################################
+
+# VALIDATINGADMISSIONPOLICYBINDING
+  validatingadmissionpolicybinding:
+    _HULL_OBJECT_TYPE_DEFAULT_:
+      enabled: true
+      annotations: {}
+      labels: {}
+##################################################
