@@ -3,6 +3,26 @@ entries:
   hull:
   - apiVersion: v2
     appVersion: "1.37"
+    created: "2026-12-08T17:44:56.76218015Z"
+    description: HULL - Helm Uniform Layer Library
+    digest: 243a4b029a122b96653abd5c62a5026ab0f8cb361856a182e20f9c5dcd85d9f5
+    home: https://github.com/vidispine/hull
+    icon: https://github.com/vidispine/hull/blob/gh-pages/hull.png?raw=true
+    keywords:
+    - hull
+    - utility
+    maintainers:
+    - email: georgmartin.weber@bertelsmann.de
+      name: georg weber
+    - email: michael.baum@bertelsmann.de
+      name: michael baum
+    name: hull
+    type: library
+    urls:
+    - https://github.com/vidispine/hull/releases/download/hull-1.37.3/hull-1.37.3.tgz
+    version: 1.37.3
+  - apiVersion: v2
+    appVersion: "1.37"
     created: "2026-12-06T00:18:14.292337715Z"
     description: HULL - Helm Uniform Layer Library
     digest: b0c9c64d31af8f1cccf4a9fb61c8ca77c6fac7381668ac20474b0bfeebe1dc80
@@ -6602,4 +6622,4 @@ entries:
     urls:
     - https://github.com/vidispine/hull/releases/download/hull-demo-1.24.12/hull-demo-1.24.12.tgz
     version: 1.24.12
-generated: "2026-12-07T19:13:11.174212111Z"
+generated: "2026-12-08T17:44:56.762820073Z"
