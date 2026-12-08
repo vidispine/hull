@@ -18,6 +18,8 @@ pool:
 jobs:
 - job: RunTests
   timeoutInMinutes: 0
+  # a cancelled test job releases its agent after 1 minute at most, not after the default 5
+  cancelTimeoutInMinutes: 1
   strategy: 
     maxParallel: 5
     matrix:      
