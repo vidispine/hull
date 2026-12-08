@@ -201,7 +201,7 @@ objects:
 #      labels: {}
 ###################################################
 
-# CUSTOMRESOURCES 
+# CUSTOMRESOURCES
   customresource:
     _HULL_OBJECT_TYPE_DEFAULT_:
       enabled: true
