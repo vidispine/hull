@@ -28,14 +28,19 @@ Examples:
 import argparse
 import copy
 import difflib
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tarfile
+import warnings
+import zlib
 
 import yaml
+
+import hull_files
 
 try:
     from jsonschema import Draft7Validator
@@ -88,17 +93,34 @@ class Problem:
 # --------------------------------------------------------------------------------------
 
 def read_hull(path):
-    """Return (values, schema, chart) of a HULL chart directory or packaged .tgz."""
+    """Return (values, schema, chart) of a HULL chart directory or packaged .tgz. Both may come from an
+    untrusted project: a directory must have no links that lead out of it, and of a package only regular
+    files are read."""
+    hull_files.refuse_leaving_project(path, "use")
     if os.path.isdir(path):
-        def read(name):
-            with open(os.path.join(path, name), encoding="utf-8") as file:
-                return file.read()
-    else:
-        archive = tarfile.open(path, "r:gz")
-        root = archive.getnames()[0].split("/")[0]
+        hull_files.refuse_links_outside(path)
 
         def read(name):
-            return archive.extractfile(f"{root}/{name}").read().decode("utf-8")
+            return hull_files.read_file(os.path.join(path, name)).decode("utf-8")
+    else:
+        members = {}
+        try:
+            archive = tarfile.open(fileobj=io.BytesIO(hull_files.read_file(path)), mode="r:gz")
+            for member in archive:
+                if len(members) >= hull_files.MAX_ARCHIVE_MEMBERS:
+                    raise ValueError(f"{path} is too large for a HULL chart")
+                members.setdefault(member.name, member)
+        except (tarfile.TarError, EOFError, zlib.error, OSError) as error:
+            raise ValueError(f"{path} is no readable packaged chart: {error}") from error
+        if not members:
+            raise ValueError(f"{path} is empty")
+        root = next(iter(members)).split("/")[0]
+
+        def read(name):
+            member = members.get(f"{root}/{name}")
+            if member is None or not member.isreg() or member.size > hull_files.MAX_FILE_BYTES:
+                raise ValueError(f"{path} has no {name} that can be read")
+            return archive.extractfile(member).read().decode("utf-8")
     return (yaml.safe_load(read("values.yaml")) or {}, json.loads(read("values.schema.json")),
             yaml.safe_load(read("Chart.yaml")) or {})
 
@@ -258,11 +280,31 @@ def short(value):
     return text if len(text) <= 60 else text[:57] + "..."
 
 
+def local_validator(schema):
+    """A validator that follows only references within the schema. The HULL schema has no others, and a
+    schema from an untrusted project must not make the check fetch URLs or read files."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        try:
+            from jsonschema import RefResolver
+        except ImportError:  # removed in newer versions, whose default resolves no remote references
+            return Draft7Validator(schema)
+
+        class LocalRefResolver(RefResolver):
+            def resolve_remote(self, uri):
+                raise ValueError(f"the schema refers to {uri}, only references within the schema are followed")
+
+        try:
+            return Draft7Validator(schema, resolver=LocalRefResolver.from_schema(schema))
+        except TypeError:  # a version without resolver, whose default resolves no remote references
+            return Draft7Validator(schema)
+
+
 def check_schema(values, schema, root_key="hull"):
     if Draft7Validator is None:
         raise RuntimeError("the Python package 'jsonschema' is required: pip install jsonschema")
     by_path = {}
-    for error in Draft7Validator(schema).iter_errors(values):
+    for error in local_validator(schema).iter_errors(values):
         for leaf in leaf_errors(error):
             by_path.setdefault(tuple(str(p) for p in leaf.absolute_path), []).append(leaf)
     return [describe(errors, root_key) for _, errors in sorted(by_path.items())]
