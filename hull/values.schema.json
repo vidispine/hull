@@ -802,6 +802,14 @@
       ],
       "additionalProperties": false
     },
+    "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyBindingSpec.Names": {
+      "enum": [
+        "matchResources",
+        "paramRef",
+        "policyName",
+        "validationActions"
+      ]
+    },
     "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyBindingSpec": {
       "description": "ValidatingAdmissionPolicyBindingSpec is the specification of the ValidatingAdmissionPolicyBinding.",
       "properties": {
@@ -840,8 +848,7 @@
         {
           "type": "object"
         }
-      ],
-      "additionalProperties": false
+      ]
     },
     "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyList": {
       "description": "ValidatingAdmissionPolicyList is a list of ValidatingAdmissionPolicy.",
@@ -893,6 +900,17 @@
         }
       ],
       "additionalProperties": false
+    },
+    "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicySpec.Names": {
+      "enum": [
+        "auditAnnotations",
+        "failurePolicy",
+        "matchConditions",
+        "matchConstraints",
+        "paramKind",
+        "validations",
+        "variables"
+      ]
     },
     "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicySpec": {
       "description": "ValidatingAdmissionPolicySpec is the specification of the desired behavior of the AdmissionPolicy.",
@@ -987,8 +1005,7 @@
         {
           "type": "object"
         }
-      ],
-      "additionalProperties": false
+      ]
     },
     "io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyStatus": {
       "description": "ValidatingAdmissionPolicyStatus represents the status of an admission validation policy.",
@@ -44078,6 +44095,82 @@
         ]
       }
     },
+    "validatingadmissionpolicy.v1": {
+      "$id": "#/definitions/validatingadmissionpolicy.v1",
+      "title": "ValidatingAdmissionPolicy",
+      "type": "object",
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {},
+      "else": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/hull.ObjectBase.v1"
+          },
+          {
+            "$ref": "#/definitions/io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicySpec"
+          },
+          {
+            "propertyNames": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/hull.ObjectBase.v1.Names"
+                },
+                {
+                  "$ref": "#/definitions/io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicySpec.Names"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "validatingadmissionpolicybinding.v1": {
+      "$id": "#/definitions/validatingadmissionpolicybinding.v1",
+      "title": "ValidatingAdmissionPolicyBinding",
+      "type": "object",
+      "if": {
+        "properties": {
+          "enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "then": {},
+      "else": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/hull.ObjectBase.v1"
+          },
+          {
+            "$ref": "#/definitions/io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyBindingSpec"
+          },
+          {
+            "propertyNames": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/hull.ObjectBase.v1.Names"
+                },
+                {
+                  "$ref": "#/definitions/io.k8s.api.admissionregistration.v1.ValidatingAdmissionPolicyBindingSpec.Names"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
     "resourcequota.v1": {
       "$id": "#/definitions/resourcequota.v1",
       "title": "ResourceQuota",
@@ -45304,6 +45397,52 @@
                     },
                     {
                       "$ref": "#/definitions/validatingwebhookconfiguration.v1"
+                    }
+                  ],
+                  "properties": {}
+                }
+              }
+            },
+            "validatingadmissionpolicy": {
+              "$id": "#/definitions/root/objects/validatingadmissionpolicy",
+              "title": "ValidatingAdmissionPolicy",
+              "type": "object",
+              "required": [],
+              "patternProperties": {
+                "^[^_].*$": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/definitions/validatingadmissionpolicy.v1"
+                    }
+                  ],
+                  "properties": {}
+                }
+              }
+            },
+            "validatingadmissionpolicybinding": {
+              "$id": "#/definitions/root/objects/validatingadmissionpolicybinding",
+              "title": "ValidatingAdmissionPolicyBinding",
+              "type": "object",
+              "required": [],
+              "patternProperties": {
+                "^[^_].*$": {
+                  "type": [
+                    "null",
+                    "object"
+                  ],
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/definitions/validatingadmissionpolicybinding.v1"
                     }
                   ],
                   "properties": {}

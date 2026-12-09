@@ -144,62 +144,99 @@ The values of object instance keys reflects the Kubernetes objects to create for
 
 Here is an overview of which top level properties are available for which object type in HULL. The HULL properties are grouped by the respective HULL JSON schema group they belong to. A detailed description of these groups and their properties is found in the documentation of this helm chart and the respective linked documents.
 
-### **[Workloads APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#-strong-workloads-apis-strong-)**
+### **[Admissionregistration APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#admissionregistration)**
 
 | HULL<br> Object Type<br> | HULL <br>Properties | Kubernetes/External<br> Properties |
 | ------------------------ | ------------------- | ---------------------------------- |
-| `deployment` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**deploymentspec-v1-apps**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#deploymentspec-v1-apps)<br>`minReadySeconds`<br>`paused`<br>`progressDeadlineSeconds`<br>`replicas`<br>`revisionHistoryLimit`<br>`strategy` |
-| `job` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**jobspec-v1-batch**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#jobspec-v1-batch)<br>`activeDeadlineSeconds`<br>`backoffLimit`<br>`completionMode`<br>`completions`<br>`manualSelector`<br>`parallelism`<br>`selector`<br>`suspend`<br>`ttlSecondsAfterFinished` |
+| `mutatingwebhookconfiguration` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.MutatingWebhook.v1**](/hull/files/doc/API/hull_objects_webhook.md)<br>`webhooks` | |
+| `validatingadmissionpolicy` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**validatingadmissionpolicyspec-v1-admissionregistration**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#validatingadmissionpolicyspec-v1-admissionregistration-k8s-io)<br>`auditAnnotations`<br>`failurePolicy`<br>`matchConditions`<br>`matchConstraints`<br>`paramKind`<br>`validations`<br>`variables` | |
+| `validatingadmissionpolicybinding` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**validatingadmissionpolicybindingspec-v1-admissionregistration**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.36/#validatingadmissionpolicybindingspec-v1-admissionregistration-k8s-io)<br>`matchResources`<br>`paramRef`<br>`policyName`<br>`validationActions` | |
+| `validatingwebhookconfiguration` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.ValidatingWebhook.v1**](/hull/files/doc/API/hull_objects_webhook.md)<br>`webhooks` | |
+
+### **[Apps APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#apps)**
+
+| HULL<br> Object Type<br> | HULL <br>Properties | Kubernetes/External<br> Properties |
+| ------------------------ | ------------------- | ---------------------------------- |
 | `daemonset` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**daemonsetspec-v1-apps**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#daemonsetspec-v1-apps)<br>`minReadySeconds`<br>`ordinals`<br>`revisionHistoryLimit`<br>`updateStrategy` |
+| `deployment` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**deploymentspec-v1-apps**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#deploymentspec-v1-apps)<br>`minReadySeconds`<br>`paused`<br>`progressDeadlineSeconds`<br>`replicas`<br>`revisionHistoryLimit`<br>`strategy` |
 | `statefulset` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**statefulsetspec-v1-apps**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#statefulsetspec-v1-apps)<br>`podManagementPolicy`<br>`replicas`<br>`revisionHistoryLimit`<br>`serviceName`<br>`updateStrategy`<br>`volumeClaimTemplates` |
+
+### **[Autoscaling APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#autoscaling)**
+
+| HULL<br> Object Type<br> | HULL <br>Properties | Kubernetes/External<br> Properties |
+| ------------------------ | ------------------- | ---------------------------------- |
+| `horizontalpodautoscaler` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.HorizontalPodAutoscaler.v1**](/hull/files/doc/API/hull_objects_horizontalpodautoscaler.md)<br>`scaleTargetRef` | [**horizontalpodautoscalerspec-v2-autoscaling**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#horizontalpodautoscalerspec-v2-autoscaling)<br>`behavior`<br>`maxReplicas`<br>`metrics`<br>`minReplicas` |
+
+### **[Batch APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#batch)**
+
+| HULL<br> Object Type<br> | HULL <br>Properties | Kubernetes/External<br> Properties |
+| ------------------------ | ------------------- | ---------------------------------- |
+| `job` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.PodTemplate.v1**](/hull/files/doc/API/hull_objects_pod.md)<br>`templateAnnotations`<br>`templateLabels`<br>`pod` | [**jobspec-v1-batch**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#jobspec-v1-batch)<br>`activeDeadlineSeconds`<br>`backoffLimit`<br>`completionMode`<br>`completions`<br>`manualSelector`<br>`parallelism`<br>`selector`<br>`suspend`<br>`ttlSecondsAfterFinished` |
 | `cronjob` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Job.v1**](./README.md)<br>`job` | [**cronjobspec-v1-batch**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#cronjobspec-v1-batch)<br>`concurrencyPolicy`<br>`failedJobsHistoryLimit`<br>`schedule`<br>`startingDeadlineSeconds`<br>`successfulJobsHistoryLimit`<br>`suspend` |
 
-### **[Service APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#-strong-service-apis-strong-)**
+### **[Core APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#core)**
+
+| HULL<br> Object Type<br> | HULL <br>Properties | Kubernetes/External<br> Properties |
+| ------------------------ | ------------------- | ---------------------------------- |
+| `configmap` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.VirtualFolder.v1**](/hull/files/doc/API/hull_objects_configmaps_secrets.md)<br>`data` | [**configmap-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#configmap-v1-core)<br>`binaryData`<br>`immutable` |
+| `endpoints`<br>(deprecated<br>since<br>K8S 1.33) | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**endpoints-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#endpoints-v1-core)<br>`subsets` |
+| `limitrange` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**limitrange-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#limitrange-v1-core)<br>`limits` |
+| `namespace` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**namespace-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#namespace-v1-core)<br>`spec`<br>`status` |
+| `persistentvolume` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**persistentvolumespec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#persistentvolumespec-v1-core)<br>`accessModes`<br>`awsElasticBlockStore`<br>`azureDisk`<br>`azureFile`<br>`capacity`<br>`cephfs`<br>`cinder`<br>`claimRef`<br>`csi`<br>`fc`<br>`flexVolume`<br>`flocker`<br>`gcePersistentDisk`<br>`glusterfs`<br>`hostPath`<br>`iscsi`<br>`local`<br>`mountOptions`<br>`nfs`<br>`nodeAffinity`<br>`persistentVolumeReclaimPolicy`<br>`photonPersistentDisk`<br>`portworxVolume`<br>`quobyte`<br>`rbd`<br>`scaleIO`<br>`storageClassName`<br>`storageos`<br>`volumeMode`<br>`vsphereVolume` |
+| `persistentvolumeclaim` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**persistentvolumeclaimspec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#persistentvolumeclaimspec-v1-core)<br>`accessModes`<br>`dataSource`<br>`resources`<br>`selector`<br>`storageClassName`<br>`volumeMode`<br>`volumeName` |
+| `resourcequota` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**resourcequotaspec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#resourcequotaspec-v1-core)<br>`hard`<br>`scopeSelector`<br>`scopes` |
+| `secret` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.VirtualFolder.v1**](/hull/files/doc/API/hull_objects_configmaps_secrets.md)<br>`data` | [**secret-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#secret-v1-core)<br>`immutable`<br>`stringData`<br>`type` |
+| `service` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Service.v1**](/hull/files/doc/API/hull_objects_service.md)<br>`ports` | [**servicespec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#servicespec-v1-core)<br>`allocateLoadBalancerNodePorts`<br>`clusterIP`<br>`clusterIPs`<br>`externalIPs`<br>`externalName`<br>`externalTrafficPolicy`<br>`healthCheckNodePort`<br>`internalTrafficPolicy`<br>`ipFamilies`<br>`ipFamilyPolicy`<br>`loadBalancerClass`<br>`loadBalancerIP`<br>`loadBalancerSourceRanges`<br>`publishNotReadyAddresses`<br>`selector`<br>`sessionAffinity`<br>`sessionAffinityConfig`<br>`topologyKeys`<br>`type` |
+| `serviceaccount` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**serviceaccount-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#serviceaccount-v1-core)<br>`automountServiceAccountToken`<br>`imagePullSecrets`<br>`secrets` |
+
+### **[Discovery APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#discovery)**
 
 | HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
 | -------------------- | ------------------- | ---------------------------------- |
-| `endpoints`<br>(deprecated<br>since<br>K8S 1.33) | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**endpoints-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#endpoints-v1-core)<br>`subsets` |
 | `endpointslice` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**endpointslice-v1-discovery-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#endpointslice-v1-discovery-k8s-io)<br>`addressType`<br>`endpoints`<br>`ports` |
-| `service` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Service.v1**](/hull/files/doc/API/hull_objects_service.md)<br>`ports` | [**servicespec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#servicespec-v1-core)<br>`allocateLoadBalancerNodePorts`<br>`clusterIP`<br>`clusterIPs`<br>`externalIPs`<br>`externalName`<br>`externalTrafficPolicy`<br>`healthCheckNodePort`<br>`internalTrafficPolicy`<br>`ipFamilies`<br>`ipFamilyPolicy`<br>`loadBalancerClass`<br>`loadBalancerIP`<br>`loadBalancerSourceRanges`<br>`publishNotReadyAddresses`<br>`selector`<br>`sessionAffinity`<br>`sessionAffinityConfig`<br>`topologyKeys`<br>`type` |
+
+### **[Networking APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#networking)**
+
+| HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
+| -------------------- | ------------------- | ---------------------------------- |
 | `ingress` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Ingress.v1**](/hull/files/doc/API/hull_objects_ingress.md)<br>`tls`<br>`rules` | [**ingressspec-v1-networking-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#ingressspec-v1-networking-k8s-io)<br>`defaultBackend`<br>`ingressClassName` |
 | `ingressclass` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**ingressclassspec-v1-networking-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#ingressclassspec-v1-networking-k8s-io)<br>`controller`<br>`parameters` |
+| `networkpolicy` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**networkpolicyspec-v1-networking-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#networkpolicyspec-v1-networking-k8s-io)<br>`egress`<br>`ingress`<br>`podSelector`<br>`policyTypes` |
 
-### **[Config and Storage APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#-strong-config-and-storage-apis-strong-)**
-
-| HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
-| -------------------- | ------------------- | ---------------------------------- |
-| `configmap` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.VirtualFolder.v1**](/hull/files/doc/API/hull_objects_configmaps_secrets.md)<br>`data` | [**configmap-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#configmap-v1-core)<br>`binaryData`<br>`immutable` |
-| `secret` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.VirtualFolder.v1**](/hull/files/doc/API/hull_objects_configmaps_secrets.md)<br>`data` | [**secret-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#secret-v1-core)<br>`immutable`<br>`stringData`<br>`type` |
-| `registry` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Registry.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`server`<br>`username`<br>`password` | |
-| `persistentvolumeclaim` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**persistentvolumeclaimspec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#persistentvolumeclaimspec-v1-core)<br>`accessModes`<br>`dataSource`<br>`resources`<br>`selector`<br>`storageClassName`<br>`volumeMode`<br>`volumeName` |
-| `storageclass` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**storageclass-v1-storage-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#storageclass-v1-storage-k8s-io)<br>`allowVolumeExpansion`<br>`allowedTopologies`<br>`mountOptions`<br>`parameters`<br>`provisioner`<br>`reclaimPolicy`<br>`volumeBindingMode` |
-
-### **[Metadata APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#-strong-metadata-apis-strong-)**
+### **[Policy APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#policy)**
 
 | HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
 | -------------------- | ------------------- | ---------------------------------- |
-| `customresource` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.CustomResource.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`apiVersion`<br>`kind`<br>`spec` | |
-| `generic` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Generic.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`apiVersion`<br>`kind` | |
-| `limitrange` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**limitrange-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#limitrange-v1-core)<br>`limits` |
-| `horizontalpodautoscaler` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.HorizontalPodAutoscaler.v1**](/hull/files/doc/API/hull_objects_horizontalpodautoscaler.md)<br>`scaleTargetRef` | [**horizontalpodautoscalerspec-v2-autoscaling**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#horizontalpodautoscalerspec-v2-autoscaling)<br>`behavior`<br>`maxReplicas`<br>`metrics`<br>`minReplicas` |
-| `mutatingwebhookconfiguration` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.MutatingWebhook.v1**](/hull/files/doc/API/hull_objects_webhook.md)<br>`webhooks` | |
 | `poddisruptionbudget` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**poddisruptionbudgetspec-v1-policy**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#poddisruptionbudgetspec-v1-policy)<br>`maxUnavailable`<br>`minAvailable`<br>`selector`<br>`unhealthyPodEvictionPolicy` |
-| `validatingwebhookconfiguration` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.ValidatingWebhook.v1**](/hull/files/doc/API/hull_objects_webhook.md)<br>`webhooks` | |
-| `priorityclass` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**priorityclass-v1-scheduling-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#priorityclass-v1-scheduling-k8s-io)<br>`description`<br>`globalDefault`<br>`preemptionPolicy`<br>`value` |
 
-### **[Cluster APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#-strong-cluster-apis-strong-)**
+### **[RBAC APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#rbac)**
 
 | HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
 | -------------------- | ------------------- | ---------------------------------- |
 | `clusterrole` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Rule.v1**](/hull/files/doc/API/hull_objects_role.md)<br>`rules` | [**clusterrole-v1-rbac-authorization-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#clusterrole-v1-rbac-authorization-k8s-io)<br>`aggregationRule` |
 | `clusterrolebinding` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**clusterrolebinding-v1-rbac-authorization-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#clusterrolebinding-v1-rbac-authorization-k8s-io)<br>`roleRef`<br>`subjects` |
-| `namespace` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**namespace-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#namespace-v1-core)<br>`spec`<br>`status` |
-| `persistentvolume` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**persistentvolumespec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#persistentvolumespec-v1-core)<br>`accessModes`<br>`awsElasticBlockStore`<br>`azureDisk`<br>`azureFile`<br>`capacity`<br>`cephfs`<br>`cinder`<br>`claimRef`<br>`csi`<br>`fc`<br>`flexVolume`<br>`flocker`<br>`gcePersistentDisk`<br>`glusterfs`<br>`hostPath`<br>`iscsi`<br>`local`<br>`mountOptions`<br>`nfs`<br>`nodeAffinity`<br>`persistentVolumeReclaimPolicy`<br>`photonPersistentDisk`<br>`portworxVolume`<br>`quobyte`<br>`rbd`<br>`scaleIO`<br>`storageClassName`<br>`storageos`<br>`volumeMode`<br>`vsphereVolume` |
 | `role` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Rule.v1**](/hull/files/doc/API/hull_objects_role.md)<br>`rules` | [**role-v1-rbac-authorization-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#role-v1-rbac-authorization-k8s-io) |
 | `rolebinding` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**rolebinding-v1-rbac-authorization-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#rolebinding-v1-rbac-authorization-k8s-io)<br>`roleRef`<br>`subjects` |
-| `serviceaccount` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**serviceaccount-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#serviceaccount-v1-core)<br>`automountServiceAccountToken`<br>`imagePullSecrets`<br>`secrets` |
-| `resourcequota` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**resourcequotaspec-v1-core**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#resourcequotaspec-v1-core)<br>`hard`<br>`scopeSelector`<br>`scopes` |
-| `networkpolicy` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**networkpolicyspec-v1-networking-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#networkpolicyspec-v1-networking-k8s-io)<br>`egress`<br>`ingress`<br>`podSelector`<br>`policyTypes` |
+
+### **[Scheduling APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#scheduling)**
+
+| HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
+| -------------------- | ------------------- | ---------------------------------- |
+| `priorityclass` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**priorityclass-v1-scheduling-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#priorityclass-v1-scheduling-k8s-io)<br>`description`<br>`globalDefault`<br>`preemptionPolicy`<br>`value` |
+
+### **[Storage APIs](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#storage)**
+
+| HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
+| -------------------- | ------------------- | ---------------------------------- |
+| `storageclass` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**storageclass-v1-storage-k8s-io**](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.35/#storageclass-v1-storage-k8s-io)<br>`allowVolumeExpansion`<br>`allowedTopologies`<br>`mountOptions`<br>`parameters`<br>`provisioner`<br>`reclaimPolicy`<br>`volumeBindingMode` |
+
+### **HULL Extensions APIs**
+
+| HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
+| -------------------- | ------------------- | ---------------------------------- |
+| `customresource` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.CustomResource.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`apiVersion`<br>`kind`<br>`spec` | |
+| `generic` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Generic.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`apiVersion`<br>`kind` | |
+| `registry` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.Registry.v1**](/hull/files/doc/API/hull_objects_extensions.md)<br>`server`<br>`username`<br>`password` | |
 
 ### **[Gateway APIs](https://gateway-api.sigs.k8s.io/reference/spec/#api-specification)**
 
@@ -216,8 +253,11 @@ Here is an overview of which top level properties are available for which object
 | `tlsroute` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.TLSRoute.v1alpha2**](/hull/files/doc/API/hull_objects_gateway_api.md)<br>`hostnames`<br>`parentRefs`<br>`rules` | |
 | `udproute` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName`<br><br>[**hull.UDPRoute.v1alpha2**](/hull/files/doc/API/hull_objects_gateway_api.md)<br>`parentRefs`<br>`rules` | |
 
-### **Other APIs**
+### **Third Party APIs**
 
 | HULL<br> Object Type | HULL <br>Properties | Kubernetes/External<br> Properties |
 | -------------------- | ------------------- | ---------------------------------- |
 | `servicemonitor` | [**hull.ObjectBase.v1**](/hull/files/doc/API/hull_objects_base.md)<br>`enabled`<br>`annotations`<br>`labels`<br>`staticName` | [**ServiceMonitor CRD**](https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/crds/crd-servicemonitors.yaml)<br>`spec` |
+
+---
+Back to [README.md](/README.md)

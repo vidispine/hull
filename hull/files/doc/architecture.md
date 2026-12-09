@@ -132,6 +132,8 @@ The end to end process using HULL contains the following phases:
           - `resourcequota`
           - `networkpolicy`
           - `ingressclass`
+          - `validatingadmissionpolicy`
+          - `validatingadmissionpolicybinding`
         - objects which are based on pod definitions
           - `deployment`
           - `job`
