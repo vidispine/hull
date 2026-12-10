@@ -1,0 +1,95 @@
+# Runs the gauge tests of the HULL library, one job per Helm version and test type.
+# Called by gated.yml for pull requests and by release.yml before a release.
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      matrix:
+        description: 'The test jobs as JSON: [{"helm": "<Helm version>", "type": "single|multi"}, ...]'
+        type: string
+        required: true
+      max-parallel:
+        description: How many test jobs run at the same time
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+jobs:
+  gauge:
+    name: Helm ${{ matrix.helm }} ${{ matrix.type }}
+    runs-on: ubuntu-24.04
+    # GitHub ends a job after 6 hours. A multi run took 5 to 6 hours on the 2-core Azure DevOps
+    # agents; GitHub's runners for public repositories have 4 cores, and gauge runs a stream per core.
+    timeout-minutes: ${{ matrix.type == 'multi' && 345 || 150 }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.max-parallel }}
+      matrix:
+        include: ${{ fromJSON(inputs.matrix) }}
+    defaults:
+      run:
+        working-directory: hull/files/test/HULL
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install gauge
+        env:
+          GAUGE_VERSION: 1.6.38
+        run: |
+          set -euo pipefail
+          # A pinned release asset, not the downloads.gauge.org installer: that script resolves the
+          # zip URL through the unauthenticated GitHub API (60 requests per hour and IP address).
+          # Release asset downloads are not API calls.
+          url="https://github.com/getgauge/gauge/releases/download/v${GAUGE_VERSION}/gauge-${GAUGE_VERSION}-linux.x86_64.zip"
+          tmp="$(mktemp -d)"
+          if ! curl -SsfL --retry 5 --retry-all-errors "${url}" -o "${tmp}/gauge.zip"; then
+            echo "::error::gauge v${GAUGE_VERSION} could not be downloaded from ${url}"
+            exit 1
+          fi
+          unzip -oq "${tmp}/gauge.zip" -d "${tmp}"
+          sudo install -m 0755 "${tmp}/gauge" /usr/local/bin/gauge
+          rm -rf "${tmp}"
+          gauge version
+
+      - name: Install the Python packages
+        run: |
+          set -euo pipefail
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --disable-pip-version-check -r requirements.txt
+          # gauge starts the step implementations with python3 (env/default/python.properties)
+          echo "${RUNNER_TEMP}/venv/bin" >> "${GITHUB_PATH}"
+
+      - name: Install Helm ${{ matrix.helm }}
+        env:
+          HELM_VERSION: ${{ matrix.helm }}
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}"
+          archive="helm-v${HELM_VERSION}-linux-amd64.tar.gz"
+          curl -SsfL --retry 5 --retry-all-errors "https://get.helm.sh/${archive}" -o "${archive}"
+          curl -SsfL --retry 5 --retry-all-errors "https://get.helm.sh/${archive}.sha256sum" -o "${archive}.sha256sum"
+          sha256sum --check "${archive}.sha256sum"
+          tar -xzf "${archive}" linux-amd64/helm
+          sudo install -m 0755 linux-amd64/helm /usr/local/bin/helm
+          helm version
+
+      - name: Gauge test against Helm ${{ matrix.helm }} (${{ matrix.type }}_file)
+        env:
+          TEST_TYPE: ${{ matrix.type }}
+        run: gauge run --env "${TEST_TYPE}_file" -p -l debug specs
+
+      - name: Upload the gauge reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gauge-reports-helm-${{ matrix.helm }}-${{ matrix.type }}
+          path: |
+            hull/files/test/HULL/reports
+            hull/files/test/HULL/logs
+          if-no-files-found: ignore
+          retention-days: 14
