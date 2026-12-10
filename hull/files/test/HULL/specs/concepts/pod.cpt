@@ -1034,7 +1034,20 @@ Test serialization functions
 * Test object "release-name-hull-test-default" of kind "RoleBinding" does not exist
 
 * Set test object to "release-name-hull-test-image-pull-policy"
+* Test Object has key "spec§template§spec§serviceAccountName" with value "default"
+
+* Prepare default test case for this kind including suites "pod,nodefaultserviceaccountassignment"
+* Lint and Render
+
+* Set test object to "release-name-hull-test-image-pull-policy"
 * Test Object does not have key "spec§template§spec§serviceAccountName"
+
+* Prepare default test case for this kind including suites "pod,pod/deprecatedserviceaccount"
+* Lint and Render
+
+* Set test object to "release-name-hull-test-image-pull-policy"
+* Test Object does not have key "spec§template§spec§serviceAccountName"
+* Test Object has key "spec§template§spec§serviceAccount" with value "legacy-account"
 
 * Prepare default test case for this kind including suites "pod,createdefaultrbactriplet"
 * Lint and Render

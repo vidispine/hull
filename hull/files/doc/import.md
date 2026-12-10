@@ -82,6 +82,7 @@ With `--verify`, every input object is reported as `identical`, `different` (wit
 | Namespace set | HULL sets `metadata.namespace` on namespaced objects and pod templates where the input had none. |
 | Name and namespace set on a CronJob's job template | HULL renders `metadata` for the job template. |
 | Pod template name not rendered | Kubernetes ignores `metadata.name` of pod templates. |
+| `serviceAccountName: default` set | HULL names the namespace's own `default` ServiceAccount for pods without a ServiceAccount, Kubernetes assigns it to them anyway. |
 | Generated port names | HULL derives port names from dictionary keys, so unnamed ports get a name like `tcp-8080`. |
 | Image tag dropped in favor of the digest | An image with a tag and a digest renders by digest only, Kubernetes pulls by digest in both cases. |
 | `Opaque` Secret type, empty `value` of an environment variable, empty maps and lists | Kubernetes defaults. |

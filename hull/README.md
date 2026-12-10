@@ -18,10 +18,12 @@ hull:
 What happens when upgrading without setting the switch to `true`:
 
 - the `default` ServiceAccount, `default` Role and `default` RoleBinding are removed from the release on the next `helm upgrade`
-- pods that do not set a `serviceAccountName` no longer get one rendered, so Kubernetes assigns the namespace's own `default` ServiceAccount to them instead
+- pods that do not set a `serviceAccountName` get the namespace's own `default` ServiceAccount instead, HULL renders `serviceAccountName: default` for them
 - if your chart customizes one of the three objects, rendering fails instead of silently dropping the configuration: this applies to `annotations` on the `default` ServiceAccount (for example an IRSA `eks.amazonaws.com/role-arn`), `rules` on the `default` Role and a changed `roleRef` or `subjects` on the `default` RoleBinding. Set `createDefaultRbacTriplet: true` to keep all three objects, or set `enabled` explicitly on each affected object to decide for it alone
 
-Each of the three objects can also be enabled on its own by setting its `enabled` property explicitly, which takes precedence over the switch. Note that they are only connected as a triplet when all three are rendered: enabling only `hull.objects.serviceaccount.default` renders the ServiceAccount without the `default` Role and RoleBinding. Whenever the `default` ServiceAccount is rendered, pods without an explicit `serviceAccountName` are assigned to it automatically, as before. Set the new `hull.config.general.assignDefaultServiceAccountToPods` switch to `false` to opt out of this assignment while still rendering the ServiceAccount.
+⚠️ **Upgrade from `1.36` directly to `1.37.4` or later.** HULL `1.37.0` to `1.37.3` rendered no `serviceAccountName` for these pods. That works for new installations, but not for upgrades: Kubernetes restores a `serviceAccountName` that an upgrade leaves out from the deprecated `serviceAccount` field. The pods of a release upgraded from `1.36` to one of these versions therefore stayed on the release's `default` ServiceAccount, which the same upgrade removed, and new pods failed to start with `error looking up service account`. `1.37.4` solves this by rendering `serviceAccountName: default`, so an upgrade from `1.36` to `1.37.4` switches the pods to the namespace's `default` ServiceAccount. Releases already upgraded to `1.37.0` to `1.37.3` are repaired by upgrading them to `1.37.4`.
+
+Each of the three objects can also be enabled on its own by setting its `enabled` property explicitly, which takes precedence over the switch. Note that they are only connected as a triplet when all three are rendered: enabling only `hull.objects.serviceaccount.default` renders the ServiceAccount without the `default` Role and RoleBinding. Whenever the `default` ServiceAccount is rendered, pods without an explicit `serviceAccountName` are assigned to it automatically, as before. Set the new `hull.config.general.assignDefaultServiceAccountToPods` switch to `false` to render no `serviceAccountName` for these pods at all, also while the `default` ServiceAccount is rendered.
 
 Note that the `hull.config.general.rbac` switch is unchanged, it still controls whether any Role, RoleBinding, ClusterRole and ClusterRoleBinding objects are rendered at all. With `createDefaultRbacTriplet: true` and `rbac: false` only the `default` ServiceAccount is created.
 
@@ -421,6 +423,7 @@ spec:
         volumeMounts: []
       imagePullSecrets: {}
       initContainers: []
+      serviceAccountName: default # the namespace's own 'default' ServiceAccount
       volumes: []
 ```
 

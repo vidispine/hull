@@ -19,3 +19,8 @@ that the converted chart renders the same objects as the input.
 * The imported values contain "noTemplating: true"
 * The imported values contain "preEncoded: true"
 * The imported values contain "metadataNameOverride: web"
+
+## Pods without a ServiceAccount are converted exactly
+* Import manifests "pods-without-serviceaccount.yaml" for release "shop" in namespace "demo" and verify the round trip
+* The import verification of "Deployment/shop-api" normalized "serviceAccountName default set"
+* The import verification of "CronJob/shop-report" normalized "serviceAccountName default set"

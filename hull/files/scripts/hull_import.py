@@ -750,6 +750,11 @@ def normalize_pair(original, rendered, generated_port_names):
     if original.get("kind") in ("Secret", "ConfigMap") and "data" not in original and rendered.get("data") == {}:
         rendered.pop("data")
     for path in [("spec", "template", "spec"), ("spec", "jobTemplate", "spec", "template", "spec")]:
+        original_pod, rendered_pod = dig(original, path) or {}, dig(rendered, path)
+        if isinstance(rendered_pod, dict) and rendered_pod.get("serviceAccountName") == "default" \
+                and "serviceAccountName" not in original_pod and "serviceAccount" not in original_pod:
+            del rendered_pod["serviceAccountName"]
+            normalized.add("serviceAccountName default set")
         for container_type in ("containers", "initContainers"):
             originals = dig(original, path + (container_type,)) or []
             renders = dig(rendered, path + (container_type,)) or []
