@@ -42,3 +42,10 @@ def the_import_report_has_a_note_for_object_containing(obj, text):
 def the_imported_values_contain(text):
     assert text in data_store.scenario.get("import_values", ""), \
         f"'{text}' not found in the imported values:\n{data_store.scenario.get('import_values', '')}"
+
+
+@step("The import verification of <obj> normalized <text>")
+def the_import_verification_of_object_normalized(obj, text):
+    verification = data_store.scenario.get("import_report", {}).get("verification", [])
+    normalized = [n for r in verification if r["object"] == obj for n in r.get("normalized", [])]
+    assert text in normalized, f"'{text}' was not normalized for {obj}, normalized: {normalized}"

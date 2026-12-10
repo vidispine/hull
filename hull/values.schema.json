@@ -51655,7 +51655,7 @@
                 },
                 "assignDefaultServiceAccountToPods": {
                   "$id": "#/definitions/root/config/general/assignDefaultServiceAccountToPods",
-                  "description": "If true (the default) and the default ServiceAccount is rendered, pods that do not specify a 'serviceAccountName' are assigned the default ServiceAccount. If false, no 'serviceAccountName' is rendered for such pods and Kubernetes assigns the namespace's own 'default' ServiceAccount.",
+                  "description": "If true (the default), pods that do not specify a 'serviceAccountName' are assigned the default ServiceAccount if it is rendered, otherwise the namespace's own 'default' ServiceAccount with 'serviceAccountName: default'. If false, no 'serviceAccountName' is rendered for such pods and Kubernetes assigns the namespace's own 'default' ServiceAccount when they are created.",
                   "anyOf": [
                     {
                       "$ref": "#/definitions/hull.Transformation.Pattern"

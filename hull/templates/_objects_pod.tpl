@@ -119,8 +119,11 @@ imagePullSecrets: []
 | Purpose:  
 |   
 |   Creates serviceAccountName for the pod.
-|   If not explicitly specified, the default serviceaccount is used when it is enabled
-|   and 'config.general.assignDefaultServiceAccountToPods' is true.
+|   If not explicitly specified and 'config.general.assignDefaultServiceAccountToPods' is true,
+|   the default serviceaccount is used when it is enabled, otherwise the namespace's own
+|   'default' serviceaccount. It is named explicitly because Kubernetes restores a
+|   serviceAccountName that an upgrade leaves out from the deprecated 'serviceAccount' field.
+|   A pod that only sets the deprecated 'serviceAccount' field keeps it.
 |
 | Interface:
 |
@@ -136,8 +139,12 @@ imagePullSecrets: []
 {{ if hasKey $spec.pod "serviceAccountName" }}
 serviceAccountName: {{ $spec.pod.serviceAccountName }}
 {{ else }}
-{{ if and (index $parent.Values $hullRootKey).objects.serviceaccount.default.enabled (dig "assignDefaultServiceAccountToPods" true (index $parent.Values $hullRootKey).config.general) }}
+{{ if (dig "assignDefaultServiceAccountToPods" true (index $parent.Values $hullRootKey).config.general) }}
+{{ if (index $parent.Values $hullRootKey).objects.serviceaccount.default.enabled }}
 serviceAccountName: {{ include "hull.metadata.fullname" (dict "PARENT_CONTEXT" $parent "SPEC" $spec "COMPONENT" "default" "HULL_ROOT_KEY" $hullRootKey) }}
+{{ else if not (dig "serviceAccount" "" $spec.pod) }}
+serviceAccountName: default
+{{ end }}
 {{ end }}
 {{ end }}
 {{ end }}
