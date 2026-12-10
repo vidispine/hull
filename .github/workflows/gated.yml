@@ -1,0 +1,51 @@
+# Tests pull requests into main and the release branches. The job "Gated" fails when a test job
+# fails, so it is the one check that branch protection needs to require.
+name: Gated
+
+on:
+  pull_request:
+    branches:
+      - main
+      - release-*
+  workflow_dispatch:
+
+# a new push to a pull request cancels the tests of the previous one
+concurrency:
+  group: gated-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests
+    uses: ./.github/workflows/test.yml
+    with:
+      max-parallel: 9
+      matrix: >-
+        [
+          {"helm": "3.19.5", "type": "single"},
+          {"helm": "3.20.2", "type": "single"},
+          {"helm": "3.21.4", "type": "single"},
+          {"helm": "3.22.1", "type": "single"},
+          {"helm": "4.0.5", "type": "single"},
+          {"helm": "4.1.4", "type": "single"},
+          {"helm": "4.2.4", "type": "single"},
+          {"helm": "4.3.2", "type": "single"},
+          {"helm": "4.3.2", "type": "multi"}
+        ]
+
+  gated:
+    name: Gated
+    needs: tests
+    # always, also after failed or cancelled tests: a required check that is skipped counts as passed
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check the test results
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: |
+          echo "tests: ${RESULT}"
+          [ "${RESULT}" = success ]
