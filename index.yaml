@@ -4344,6 +4344,30 @@ entries:
     version: 1.36.0
   - apiVersion: v2
     appVersion: "1.35"
+    created: "2026-12-11T05:43:49.380849802Z"
+    dependencies:
+    - name: hull
+      repository: https://vidispine.github.io/hull
+      version: 1.35.5
+    description: Demo Chart for showcasing HULL library chart usage
+    digest: f7eb98547f7fb4e6c86cb93f79f05bfb77d11e8ca489edc7ff683bda1d7e8be6
+    home: https://github.com/vidispine/hull
+    icon: https://github.com/vidispine/hull/blob/gh-pages/hull.png?raw=true
+    keywords:
+    - hull
+    - utility
+    maintainers:
+    - email: georgmartin.weber@bertelsmann.de
+      name: georg weber
+    - email: michael.baum@bertelsmann.de
+      name: michael baum
+    name: hull-demo
+    type: application
+    urls:
+    - https://github.com/vidispine/hull/releases/download/hull-demo-1.35.5/hull-demo-1.35.5.tgz
+    version: 1.35.5
+  - apiVersion: v2
+    appVersion: "1.35"
     created: "2026-10-31T18:37:10.821894177Z"
     dependencies:
     - name: hull
@@ -6754,4 +6778,4 @@ entries:
     urls:
     - https://github.com/vidispine/hull/releases/download/hull-demo-1.24.12/hull-demo-1.24.12.tgz
     version: 1.24.12
-generated: "2026-12-11T05:42:58.123531561Z"
+generated: "2026-12-11T05:43:49.381490042Z"
